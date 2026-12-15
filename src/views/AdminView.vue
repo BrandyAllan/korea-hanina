@@ -190,7 +190,7 @@ onMounted(load);
                   <td>{{order.order_items.map(i => dateLabel(i.sale_date)).join(' · ')}}</td>
                   <td>{{order.order_items.reduce((sum, i) => sum + i.weight_grams, 0)}} g</td>
                   <td>{{ ar(order.total_ariary) }}</td>
-                  <td><span class="status">{{ order.status === 'confirmed' ? 'Confirmée' : 'À vérifier' }}</span></td>
+                  <td><span class="status">{{ orderStatusLabel(order) }}</span></td>
                 </tr>
               </tbody>
             </table>
