@@ -1,0 +1,5 @@
+import { defineStore } from 'pinia';
+import { saleDates } from '../domain/orders';
+export type CartLine={date:string;cut:'wings'|'breast';weight:number;reception:'pickup'|'delivery';address:string;landmark:string};
+function loadCart():CartLine[]{try{return (JSON.parse(localStorage.getItem('kh-cart')||'[]') as Partial<CartLine>[]).filter(x=>x.date&&x.weight).map(x=>({...x,cut:x.cut==='wings'?'wings':'breast'} as CartLine));}catch{return [];}}
+export const useCart=defineStore('cart',{state:()=>({lines:loadCart()}),getters:{count:s=>s.lines.length},actions:{add(line:CartLine){const i=this.lines.findIndex(x=>x.date===line.date&&x.cut===line.cut);if(i<0)this.lines.push(line);else this.lines[i]=line;this.persist();},remove(date:string,cut?:CartLine['cut']){this.lines=this.lines.filter(x=>cut?!(x.date===date&&x.cut===cut):x.date!==date);this.persist();},persist(){localStorage.setItem('kh-cart',JSON.stringify(this.lines));},dateLabel(id:string){return saleDates.find(x=>x.id===id)?.label??id;}}});
