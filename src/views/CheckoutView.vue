@@ -126,8 +126,7 @@ async function submit() {
       <template v-else>
         <p class="eyebrow red">PRÉCOMMANDE · FÊTES 2026</p>
         <h1>VOTRE COMMANDE<br><em>À LA CARTE.</em></h1>
-        <div class="progress"><span v-for="n in 3" :key="n" :class="{ active: step >= n }">{{ n }}</span><b>{{ ['', 'Dates &
-            quantités','Vos coordonnées','Votre acompte'][step]}}</b></div>
+        <div class="progress"><span v-for="n in 3" :key="n" :class="{ active: step >= n }">{{ n }}</span><b>{{ ['', 'Dates & quantités','Vos coordonnées','Votre acompte'][step]}}</b></div>
 
         <section v-if="step === 1" class="order-builder">
           <div class="builder-main">
@@ -161,8 +160,7 @@ async function submit() {
                   step="1" placeholder="250" aria-label="Quantité en grammes"><span>g</span><button
                   aria-label="Ajouter 50 grammes" @click="adjustWeight(50)">+</button></div>
               <div class="quick-weights"><button v-for="weight in [250, 350, 500, 750, 1000, 2000]" :key="weight"
-                  :class="{ selected: draftWeight === weight }" @click="quickWeight(weight)">{{ weight >= 1000 ? weight / 1000 + '
-                  kg':weight+' g'}}</button></div>
+                  :class="{ selected: draftWeight === weight }" @click="quickWeight(weight)">{{ weight >= 1000 ? weight / 1000 + 'kg':weight+' g'}}</button></div>
               <fieldset class="receive-choice">
                 <legend>Comment souhaitez-vous recevoir votre commande ?</legend>
                 <label class="receive-option"><input v-model="draftReception" type="radio"
@@ -190,8 +188,7 @@ async function submit() {
             <div v-if="cart.lines.length" class="selected-orders">
               <h2>DATES DÉJÀ AJOUTÉES <span>{{ cart.count }}</span></h2>
               <article v-for="line in cart.lines" :key="line.date" class="selected-order-row">
-                <div><b>{{ cart.dateLabel(line.date) }} · {{ line.cut === 'wings' ? 'Ailes' : 'Blanc
-                    désossé'}}</b><small>{{ line.weight }} g ·
+                <div><b>{{ cart.dateLabel(line.date) }} · {{ line.cut === 'wings' ? 'Ailes' : 'Blanc désossé'}}</b><small>{{ line.weight }} g ·
                     {{ line.reception === 'delivery' ? 'Livraison' : 'Récupération' }}</small></div>
                 <strong>{{ formatAr(calculate(line.weight, line.reception, line.cut).total) }}</strong>
                 <button class="text-link" @click="editLine(line)">Modifier</button>
