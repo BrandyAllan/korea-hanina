@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue';
 import { useRoute } from 'vue-router';
-import { LayoutDashboard, ClipboardList, CreditCard, CookingPot, PackageCheck, Truck, RefreshCw, LogOut, Search, Phone, Check, X } from 'lucide-vue-next';
+import { LayoutDashboard, ClipboardList, CreditCard, CookingPot, PackageCheck, Truck, RefreshCw, LogOut, Search, Phone, Check, X, MessageCircle } from 'lucide-vue-next';
 import { supabase, isSupabaseConfigured } from '../services/supabase';
 
 type StaffRole = 'super_admin' | 'manager' | 'kitchen' | 'pickup' | 'delivery';
@@ -71,6 +71,43 @@ function orderStatusLabel(order: Order) {
   if (order.status === 'cancelled') return 'Annulée';
 
   return 'En attente de vérification';
+}
+function whatsappHref(order: Order) {
+  const customer = customers.value[order.customer_id];
+
+  if (!customer?.phone) return '';
+
+  const paymentRejected = payments.value.some(
+    payment => payment.order_id === order.id && payment.status === 'rejected'
+  );
+
+  // Le message est disponible pour une commande confirmée
+  // ou dont le paiement a été refusé.
+  if (order.status !== 'confirmed' && !paymentRejected) return '';
+
+  let phone = customer.phone.replace(/\D/g, '');
+
+  if (phone.startsWith('00')) {
+    phone = phone.slice(2);
+  }
+
+  if (phone.startsWith('0')) {
+    phone = `261${phone.slice(1)}`;
+  } else if (phone.startsWith('3') && phone.length === 9) {
+    phone = `261${phone}`;
+  }
+
+  const name = customer.first_name || 'mpanjifa hajaina';
+
+  const text = order.status === 'confirmed'
+    ? `Manao ahoana ${name}, voamarina ny kaomandinao Korea Hanina laharana ${order.order_number}.
+${order.order_items.map(item =>
+  `${dateLabel(item.sale_date)} : ${item.meat_cut === 'wings' ? 'elatry ny akoho' : 'tratra akoho tsy misy taolana'}, ${item.weight_grams} g`
+).join('\n')}
+Fitambarany : ${ar(order.total_ariary)}. Misaotra nisafidy anay!`
+    : `Manao ahoana ${name}, nolavina ny fanamarinana ny fandoavanao ho an’ny kaomandy Korea Hanina laharana ${order.order_number}, ka tsy voamarina ny famindram-bola. Azafady jereo ny mombamomba ny famindrana na mifandraisa aminay mba handaminana izany.`;
+
+  return `https://wa.me/${phone}?text=${encodeURIComponent(text)}`;
 }
 onMounted(load);
 </script>
@@ -180,6 +217,7 @@ onMounted(load);
                   <th>POIDS</th>
                   <th>TOTAL</th>
                   <th>STATUT</th>
+                  <th>WHATSAPP</th>
                 </tr>
               </thead>
               <tbody>
@@ -191,6 +229,22 @@ onMounted(load);
                   <td>{{order.order_items.reduce((sum, i) => sum + i.weight_grams, 0)}} g</td>
                   <td>{{ ar(order.total_ariary) }}</td>
                   <td><span class="status">{{ orderStatusLabel(order) }}</span></td>
+                  <td>
+                    <a
+                      v-if="whatsappHref(order)"
+                      class="button outline whatsapp-button"
+                      :href="whatsappHref(order)"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      <MessageCircle :size="15" />
+                      Hanokatra WhatsApp
+                    </a>
+
+                    <span v-else class="whatsapp-unavailable">
+                      Rehefa voamarina
+                    </span>
+                  </td>
                 </tr>
               </tbody>
             </table>

@@ -2306,6 +2306,22 @@ td small {
   z-index: 2;
 }
 
+.whatsapp-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  white-space: nowrap;
+  min-height: 36px;
+  padding: 0 10px;
+  font-size: 10px;
+}
+
+.whatsapp-unavailable {
+  color: var(--muted);
+  font-size: 9px;
+  white-space: nowrap;
+}
+
 @media(max-width:600px) {
     .brand-logo img {
         width: 98px;
